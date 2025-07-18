@@ -7,6 +7,6 @@ final class TreeSitterUdevTests: XCTestCase {
         let parser = Parser()
         let language = Language(language: tree_sitter_udev())
         XCTAssertNoThrow(try parser.setLanguage(language),
-                         "Error loading udev grammar")
+                         "Error loading udev rules grammar")
     }
 }
