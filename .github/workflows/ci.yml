@@ -27,7 +27,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Set up tree-sitter
-        uses: tree-sitter/setup-action/cli@v1
+        uses: tree-sitter/setup-action/cli@v2
       - name: Clone systemd rules
         uses: actions/checkout@v4
         with:
@@ -43,6 +43,8 @@ jobs:
           repository: openSUSE/udev-extra-rules
       - name: Run tests
         uses: tree-sitter/parser-test-action@v2
+        with:
+          generate: false
       - name: Parse sample files
         uses: tree-sitter/parse-action@v4
         with:
