@@ -3,6 +3,7 @@
     {
       "name": "udev",
       "scope": "source.udev",
+      "title": "udev rules",
       "file-types": [
         "rules"
       ],
@@ -23,7 +24,8 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-udev"
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-udev",
+      "funding": "https://github.com/sponsors/ObserverOfTime"
     }
   }
 }

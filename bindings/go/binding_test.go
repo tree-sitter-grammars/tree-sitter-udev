@@ -10,6 +10,6 @@ import (
 func TestCanLoadGrammar(t *testing.T) {
 	language := tree_sitter.NewLanguage(tree_sitter_udev.Language())
 	if language == nil {
-		t.Errorf("Error loading udev grammar")
+		t.Errorf("Error loading udev rules grammar")
 	}
 }
