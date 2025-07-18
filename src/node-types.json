@@ -691,7 +691,8 @@
   },
   {
     "type": "linebreak",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "match_op",
