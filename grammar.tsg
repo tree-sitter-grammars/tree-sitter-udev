@@ -1,0 +1,167 @@
+// udev grammar for tree-sitter (native DSL).
+// Translated from grammar.js.
+
+// JS `key(name)` helper wraps a string literal as `field('key', name)`.
+macro k(s: rule_t) rule_t { field(key, s) }
+
+grammar {
+    language: "udev",
+    extras: [regexp(r"[ \t]"), linebreak],
+}
+
+rule r#rules {
+    repeat(choice(
+        seq(r#rule, regexp(r"\n")),
+        seq(comment, regexp(r"\n")),
+        regexp(r"\n"),
+    ))
+}
+
+rule r#rule {
+    seq(
+        repeat(seq(match, ",")),
+        assignment,
+        repeat(seq(",", choice(assignment, match))),
+    )
+}
+
+rule match {
+    choice(
+        seq(k("ACTION"), match_op, value),
+        seq(k("DEVPATH"), match_op, value),
+        seq(k("KERNEL"), match_op, value),
+        seq(k("KERNELS"), match_op, value),
+        seq(k("NAME"), match_op, alias(_sub_value, value)),
+        seq(k("SYMLINK"), match_op, alias(_sub_value, value)),
+        seq(k("SUBSYSTEM"), match_op, value),
+        seq(k("SUBSYSTEMS"), match_op, value),
+        seq(k("DRIVER"), match_op, value),
+        seq(k("DRIVERS"), match_op, value),
+        seq(k("ATTR"), token_immediate("{"), attribute, "}", match_op, value),
+        seq(k("ATTRS"), token_immediate("{"), attribute, "}", match_op, value),
+        seq(k("SYSCTL"), token_immediate("{"), kernel_param, "}", match_op, value),
+        seq(k("ENV"), token_immediate("{"), env_var, "}", match_op, alias(_sub_value, value)),
+        seq(k("CONST"), token_immediate("{"), system_const, "}", match_op, value),
+        seq(k("TAG"), match_op, value),
+        seq(k("TAGS"), match_op, value),
+        seq(k("TEST"), optional(seq(token_immediate("{"), octal, "}")), match_op, value),
+        seq(k("PROGRAM"), choice(match_op, assignment_op), alias(_sub_value, value)),
+        seq(k("RESULT"), match_op, value),
+    )
+}
+
+rule assignment {
+    choice(
+        seq(k("NAME"), assignment_op, alias(_sub_value, value)),
+        seq(k("SYMLINK"), assignment_op, alias(_sub_value, value)),
+        seq(k("OWNER"), assignment_op, alias(_sub_value, value)),
+        seq(k("GROUP"), assignment_op, alias(_sub_value, value)),
+        seq(k("MODE"), assignment_op, alias(_sub_value, value)),
+        seq(k("SECLABEL"), token_immediate("{"), seclabel, "}", assignment_op, alias(_sub_value, value)),
+        seq(k("ATTR"), token_immediate("{"), attribute, "}", assignment_op, value),
+        seq(k("SYSCTL"), token_immediate("{"), kernel_param, "}", assignment_op, value),
+        seq(k("ENV"), token_immediate("{"), env_var, "}", assignment_op, alias(_sub_value, value)),
+        seq(k("TAG"), assignment_op, value),
+        seq(k("RUN"), optional(seq(token_immediate("{"), run_type, "}")), assignment_op, alias(_sub_value, value)),
+        seq(k("LABEL"), assignment_op, value),
+        seq(k("GOTO"), assignment_op, value),
+        seq(k("IMPORT"), token_immediate("{"), import_type, "}", choice(assignment_op, match_op), value),
+        seq(k("OPTIONS"), assignment_op, value),
+    )
+}
+
+rule system_const { token(choice("arch", "virt", "cvm")) }
+
+rule run_type { token(choice("program", "builtin")) }
+
+rule import_type {
+    token(choice("program", "builtin", "file", "db", "cmdline", "parent"))
+}
+
+rule attribute {
+    repeat1(choice(regexp(r"[\w/.]"), pattern, fmt_sub))
+}
+
+rule env_var { regexp(r"[\w.]+") }
+
+rule kernel_param { regexp(r"[\w.]+") }
+
+rule seclabel { regexp(r"[a-zA-Z]+") }
+
+rule octal { regexp(r"0?[0-7]{3}") }
+
+rule number { regexp(r"\d+") }
+
+rule match_op { token(choice("==", "!=")) }
+
+rule assignment_op { token(choice("=", "-=", "+=", ":=")) }
+
+rule value {
+    choice(
+        seq("\"", optional(content), token_immediate("\"")),
+        seq("e", token_immediate("\""), optional(alias(_c_content, content)), token_immediate("\"")),
+    )
+}
+
+rule _sub_value {
+    choice(
+        seq("\"", optional(alias(_sub_content, content)), token_immediate("\"")),
+        seq("e", token_immediate("\""), optional(alias(_sub_c_content, content)), token_immediate("\"")),
+    )
+}
+
+rule content {
+    repeat1(choice(regexp(r#"[^"]"#), "\\\"", pattern))
+}
+
+rule _sub_content {
+    repeat1(choice(regexp(r#"[^"]"#), "\\\"", pattern, fmt_sub, var_sub))
+}
+
+rule _c_content {
+    repeat1(choice(regexp(r#"[^"]"#), pattern, c_escape))
+}
+
+rule _sub_c_content {
+    repeat1(choice(regexp(r#"[^"]"#), pattern, c_escape, fmt_sub, var_sub))
+}
+
+rule pattern {
+    choice("*", "?", "|", regexp(r#"\[!?[^\[\]"]+\]"#))
+}
+
+rule c_escape {
+    choice(
+        regexp(r"\\[abefnrtv\\'?]"),
+        regexp(r"\\\d{1,3}"),
+        regexp(r"\\x[0-9A-Fa-f]{2}"),
+        regexp(r"\\u[0-9A-Fa-f]{4}"),
+        regexp(r"\\U[0-9A-Fa-f]{8}"),
+    )
+}
+
+rule fmt_sub {
+    choice(
+        "%k", "%n", "%p", "%b",
+        seq("%s", token_immediate("{"), attribute, "}"),
+        seq("%E", token_immediate("{"), env_var, "}"),
+        "%M", "%m",
+        seq("%c", optional(seq(token_immediate("{"), number, optional("+"), token_immediate("}")))),
+        "%P", "%r", "%S", "%N", "%%",
+    )
+}
+
+rule var_sub {
+    choice(
+        "$kernel", "$number", "$devpath", "$id", "$driver",
+        seq("$attr", token_immediate("{"), attribute, "}"),
+        seq("$env", token_immediate("{"), env_var, "}"),
+        "$major", "$minor",
+        seq("$result", optional(seq(token_immediate("{"), number, optional("+"), "}"))),
+        "$parent", "$name", "$links", "$root", "$sys", "$devnode", "$$",
+    )
+}
+
+rule linebreak { token(prec(1, seq("\\", regexp(r"\n")))) }
+
+rule comment { regexp(r"#.*") }
