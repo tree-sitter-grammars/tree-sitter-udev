@@ -31,6 +31,8 @@ jobs:
 
       - name: Clone systemd rules
         uses: actions/checkout@v7
+        # The systemd repository has file names that are invalid on Windows.
+        if: runner.os != 'Windows'
         with:
           path: examples/systemd
           repository: systemd/systemd
@@ -41,6 +43,7 @@ jobs:
 
       - name: Clone openSUSE rules
         uses: actions/checkout@v7
+        if: runner.os != 'Windows'
         with:
           path: examples/udev-extra-rules
           repository: openSUSE/udev-extra-rules
@@ -48,6 +51,7 @@ jobs:
 
       - name: Parse sample files
         uses: tree-sitter/parse-action@v5
+        if: runner.os != 'Windows'
         with:
           files: |-
             examples/systemd/rules.d/*.rules
