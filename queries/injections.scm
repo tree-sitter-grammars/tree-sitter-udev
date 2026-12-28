@@ -1,9 +1,14 @@
 ((match
-  key: [ "PROGRAM" "RUN" ]
-  (value (content) @injection.content))
+  key: [
+    "PROGRAM"
+    "RUN"
+  ]
+  (value
+    (content) @injection.content))
   (#set! injection.language "bash"))
 
 ((assignment
   key: "RUN"
-  (value (content) @injection.content))
+  (value
+    (content) @injection.content))
   (#set! injection.language "bash"))
