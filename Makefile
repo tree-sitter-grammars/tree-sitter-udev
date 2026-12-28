@@ -1,6 +1,7 @@
 LANGUAGE_NAME := tree-sitter-udev
 HOMEPAGE_URL := https://github.com/tree-sitter-grammars/tree-sitter-udev
 VERSION := 0.3.0
+DESCRIPTION := udev rules grammar for tree-sitter
 
 # repository
 SRC_DIR := src

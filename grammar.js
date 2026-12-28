@@ -12,7 +12,7 @@ const O = optional, I = token.immediate;
 /** @param {string} name */
 const key = name => field('key', name);
 
-module.exports = grammar({
+export default grammar({
   name: 'udev',
 
   extras: $ => [
