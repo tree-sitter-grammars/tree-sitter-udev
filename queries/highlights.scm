@@ -1,5 +1,8 @@
-(match key: _ @keyword)
-(assignment key: _ @property)
+(match
+  key: _ @keyword)
+
+(assignment
+  key: _ @property)
 
 [
   (system_const)
@@ -16,13 +19,17 @@
 
 (pattern) @string.regexp
 
-(fmt_sub . _ @variable.builtin)
+(fmt_sub
+  .
+  _ @variable.builtin)
 
-(var_sub . _ @variable.builtin)
+(var_sub
+  .
+  _ @variable.builtin)
 
 [
- "\\\""
- (c_escape)
+  "\\\""
+  (c_escape)
 ] @string.escape
 
 [
@@ -37,8 +44,14 @@
 
 "+" @punctuation.special
 
-[ "{" "}" ] @punctuation.bracket
+[
+  "{"
+  "}"
+] @punctuation.bracket
 
-[ "," (linebreak) ] @punctuation.delimiter
+[
+  ","
+  (linebreak)
+] @punctuation.delimiter
 
 (comment) @comment
